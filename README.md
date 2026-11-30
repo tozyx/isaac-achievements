@@ -4,7 +4,7 @@
 
 《以撒的结合》玩家自制网页，收录 641 项成就。你可以查找解锁条件、记录完成进度，也可以从 Steam 或本地存档导入。
 
-[在线使用（支持 Steam 导入）](https://isaac641.pages.dev/) · [GitHub Pages 静态版](https://tozyx.github.io/isaac-achievements/) · [问题反馈](https://github.com/tozyx/isaac-achievements/issues)
+[在线使用（支持 Steam 导入）](https://isaac641.pages.dev/) · [GitHub Pages 旧入口（自动跳转）](https://tozyx.github.io/isaac-achievements/) · [问题反馈](https://github.com/tozyx/isaac-achievements/issues)
 
 ## 使用方法
 
@@ -31,9 +31,9 @@ npm run dev
 | 平台 | 配置 |
 | --- | --- |
 | Cloudflare Pages | 连接仓库，生产分支设为 `main`，构建命令填 `npm run build`，输出目录填 `build`。启用 Git 自动部署后，推送到生产分支会触发更新。 |
-| GitHub Pages | 在 **Settings → Pages** 将发布源设为 **GitHub Actions**，使用 `Deploy GitHub Pages` 工作流构建静态站点。 |
+| GitHub Pages | 在 **Settings → Pages** 将发布源设为 **GitHub Actions**，使用 `Deploy GitHub Pages` 工作流发布 `github-pages-redirect/`，该页面会跳转到 Cloudflare 主站。 |
 
-GitHub Pages 静态版可使用清单、图鉴和本地存档导入。Steam 在线导入需要 Cloudflare Pages Functions 提供 `/api/steam`。如需在静态版上使用单独部署的代理，可在该页面的浏览器控制台设置代理来源，再刷新页面：
+如需自行托管静态版，运行 `npm run build:pages` 并发布 `build/`。静态版可使用清单、图鉴和本地存档导入。Steam 在线导入需要 Cloudflare Pages Functions 提供 `/api/steam`。如需在静态版上使用单独部署的代理，可在该页面的浏览器控制台设置代理来源，再刷新页面：
 
 ```js
 localStorage.setItem('isaac_steam_proxy', 'https://your-project.pages.dev');

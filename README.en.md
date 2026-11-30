@@ -4,7 +4,7 @@
 
 A fan-made checklist for 641 achievements in *The Binding of Isaac*. Look up unlock requirements, track your progress, and import achievements from Steam or a local save.
 
-[Open the site with Steam import](https://isaac641.pages.dev/) · [Static GitHub Pages edition](https://tozyx.github.io/isaac-achievements/) · [Give feedback](https://github.com/tozyx/isaac-achievements/issues)
+[Open the site with Steam import](https://isaac641.pages.dev/) · [Legacy GitHub Pages link (redirects)](https://tozyx.github.io/isaac-achievements/) · [Give feedback](https://github.com/tozyx/isaac-achievements/issues)
 
 The site follows your browser language on the first visit. Use **English** or **中文** in the header to switch. The English checklist includes names, unlock requirements, and rewards for all 641 achievements. The item catalog uses English names and alphabetical ordering where available. Item descriptions and entries without an English name still display their Chinese text. Achievement terminology follows the [English Rebirth Wiki](https://bindingofisaacrebirth.wiki.gg/wiki/Completion_Marks).
 
@@ -33,9 +33,9 @@ Open the URL printed in the terminal. Use `npm test` to run the tests or `npm ru
 | Platform | Configuration |
 | --- | --- |
 | Cloudflare Pages | Connect the repository, set the production branch to `main`, use `npm run build` as the build command, and set the output directory to `build`. With automatic deployments enabled, pushes to the production branch trigger a deployment. |
-| GitHub Pages | Set the publishing source to **GitHub Actions** under **Settings → Pages**. The **Deploy GitHub Pages** workflow builds the static site. |
+| GitHub Pages | Set the publishing source to **GitHub Actions** under **Settings → Pages**. The **Deploy GitHub Pages** workflow publishes `github-pages-redirect/`, which redirects to the Cloudflare site. |
 
-The static edition supports the checklist, item catalog, and local save imports. Online Steam import uses `/api/steam`, provided by Cloudflare Pages Functions. To use a separately deployed proxy with the static edition, set its origin in the browser console and reload the page.
+To self-host the static edition, run `npm run build:pages` and publish `build/`. It supports the checklist, item catalog, and local save imports. Online Steam import uses `/api/steam`, provided by Cloudflare Pages Functions. To use a separately deployed proxy with the static edition, set its origin in the browser console and reload the page.
 
 ```js
 localStorage.setItem('isaac_steam_proxy', 'https://your-project.pages.dev');

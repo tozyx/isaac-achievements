@@ -137,6 +137,14 @@ body {
 .brand .subtitle { font-size: 12px; color: var(--text-2); margin-top: 1px; }
 
 .brand-actions { display: flex; align-items: center; gap: 6px; }
+.controls-toggle-icon { display: inline-block; }
+.controls-toggle[aria-expanded="false"] .controls-toggle-icon { transform: rotate(180deg); }
+.checklist-controls { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .18s ease; }
+.checklist-controls.is-collapsed { grid-template-rows: 0fr; }
+.checklist-controls-inner { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .checklist-controls { transition: none; }
+}
 [lang="en"] .brand h1 { white-space: normal; }
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tool-btn {
@@ -163,6 +171,12 @@ body {
 .progress-import time, .progress-import-date { font-size: 12px; color: var(--text-2); }
 .progress-import .steam-status { flex-basis: 100%; }
 .progress-import .steam-status:empty { display: none; }
+.project-source {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
+  margin-inline-start: auto; color: var(--text-2); font-size: 12px;
+}
+.project-source a { color: var(--accent); text-underline-offset: 2px; }
+.project-source a:hover { color: var(--text); }
 .overall-label { font-size: 13px; font-weight: 700; color: var(--text-2); letter-spacing: .3px; }
 .overall-stats { font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .overall-bar {
@@ -709,6 +723,9 @@ main { max-width: 1480px; margin: 0 auto; padding: 22px 20px 80px; }
   .brand h1 { font-size: 15px; white-space: normal; line-height: 1.25; }
   .brand .subtitle { display: none; }
   .brand-actions { display: flex; align-items: center; flex: none; }
+  .controls-toggle { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .controls-toggle-label { display: none; }
+  .project-source { flex-basis: 100%; margin-inline-start: 0; }
   .brand .collapse-btn {
     width: 36px; height: 36px; padding: 0;
     flex: none;
@@ -856,6 +873,10 @@ main { max-width: 1480px; margin: 0 auto; padding: 22px 20px 80px; }
         </div>
         <div class="brand-actions">
           <button class="tool-btn" id="languageBtn" type="button" lang="en">English</button>
+          <button class="tool-btn controls-toggle" id="checklistControlsToggle" type="button" aria-controls="checklistControls" aria-expanded="true" aria-label="收起面板" title="收起面板">
+            <span class="controls-toggle-icon" aria-hidden="true">▴</span>
+            <span class="controls-toggle-label">收起面板</span>
+          </button>
           <button class="tool-btn collapse-btn" id="collapseBtn" title="设置（主题 / 导入 / 重置）"><span class="t-icon">⚙️</span></button>
         </div>
       </div>
@@ -873,37 +894,46 @@ main { max-width: 1480px; margin: 0 auto; padding: 22px 20px 80px; }
       </div>
     </div>
 
-    <div class="overall-wrap">
-      <div class="overall-head">
-        <span class="overall-label">总完成进度</span>
-        <span class="overall-stats" id="overallStats">0 / 0（0%）</span>
-      </div>
-      <div class="overall-bar"><div class="overall-fill" id="overallFill"></div></div>
-      <div class="progress-import">
-        <button class="tool-btn" id="steamRefreshBtn" type="button">更新 Steam 成就</button>
-        <span class="progress-import-date" id="lastImportEmpty"></span>
-        <time id="lastImportTime" hidden></time>
-        <span class="steam-status" id="steamRefreshStatus" role="status"></span>
+    <div class="checklist-controls" id="checklistControls">
+      <div class="checklist-controls-inner">
+        <div class="overall-wrap">
+          <div class="overall-head">
+            <span class="overall-label">总完成进度</span>
+            <span class="overall-stats" id="overallStats">0 / 0（0%）</span>
+          </div>
+          <div class="overall-bar"><div class="overall-fill" id="overallFill"></div></div>
+          <div class="progress-import">
+            <button class="tool-btn" id="steamRefreshBtn" type="button">更新 Steam 成就</button>
+            <span class="progress-import-date" id="lastImportEmpty"></span>
+            <time id="lastImportTime" hidden></time>
+            <div class="project-source">
+              <span id="projectSourceLabel">本项目为 Fork 项目</span>
+              <a id="upstreamRepoLink" href="https://github.com/Feather-bai/isaac-achievements" target="_blank" rel="noopener noreferrer">原仓库</a>
+              <a id="forkRepoLink" href="https://github.com/tozyx/isaac-achievements" target="_blank" rel="noopener noreferrer">我的仓库</a>
+            </div>
+            <span class="steam-status" id="steamRefreshStatus" role="status"></span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="search-wrap">
+            <span class="s-icon">🔍</span>
+            <input id="search" type="search" placeholder="搜索成就名称、解锁奖励、解锁条件…" autocomplete="off">
+          </div>
+          <div class="controls-side">
+            <button class="tool-btn" id="hideDoneBtn" title="隐藏 / 显示已完成的成就"><span class="t-icon">👁</span><span id="hideDoneLabel">隐藏已完成</span></button>
+            <select id="priFilter" title="按优先级筛选">
+              <option value="">全部优先级</option>
+              <option value="优先">优先解锁</option>
+              <option value="推荐">推荐解锁</option>
+              <option value="none">无优先级</option>
+            </select>
+          </div>
+        </div>
+
+        <nav class="tabs" id="tabs"></nav>
       </div>
     </div>
-
-    <div class="controls">
-      <div class="search-wrap">
-        <span class="s-icon">🔍</span>
-        <input id="search" type="search" placeholder="搜索成就名称、解锁奖励、解锁条件…" autocomplete="off">
-      </div>
-      <div class="controls-side">
-        <button class="tool-btn" id="hideDoneBtn" title="隐藏 / 显示已完成的成就"><span class="t-icon">👁</span><span id="hideDoneLabel">隐藏已完成</span></button>
-        <select id="priFilter" title="按优先级筛选">
-          <option value="">全部优先级</option>
-          <option value="优先">优先解锁</option>
-          <option value="推荐">推荐解锁</option>
-          <option value="none">无优先级</option>
-        </select>
-      </div>
-    </div>
-
-    <nav class="tabs" id="tabs"></nav>
   </div>
 </header>
 
@@ -1927,6 +1957,9 @@ const interfaceEnglish = [
   ['#backToViewBtn', 'Back to last position', 'title'],
   ['.overall-label', 'Overall progress'],
   ['#steamRefreshBtn', 'Refresh Steam achievements'],
+  ['#projectSourceLabel', 'This project is a fork'],
+  ['#upstreamRepoLink', 'Original repository'],
+  ['#forkRepoLink', 'My fork'],
   ['#search', 'Search achievements, rewards, or requirements…', 'placeholder'],
   ['#hideDoneBtn', 'Show or hide completed achievements', 'title'],
   ['#priFilter', 'Filter by priority', 'title'],
@@ -1992,6 +2025,7 @@ function applyInterfaceLanguage() {
   updateThemeLabel(themeMode);
   updateSavePath();
   renderLastImport();
+  updateChecklistControlsLabel();
 }
 
 document.getElementById('languageBtn').addEventListener('click', () => {
@@ -2882,6 +2916,59 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 
 /* ---------- 齿轮：展开/收起工具栏（手机端；桌面端工具栏常驻） ---------- */
 const TOOLBAR_KEY = 'isaac_toolbar_open';
+const checklistControls = document.getElementById('checklistControls');
+const checklistControlsToggle = document.getElementById('checklistControlsToggle');
+const checklistControlsLabel = checklistControlsToggle.querySelector('.controls-toggle-label');
+let checklistAutoCollapsed = false;
+let lastChecklistScrollY = Math.max(0, window.scrollY);
+let checklistDownwardDistance = 0;
+let checklistIgnoreScrollUntil = 0;
+
+function updateChecklistControlsLabel() {
+  const label = checklistControls.inert
+    ? tr('展开面板', 'Expand panel')
+    : tr('收起面板', 'Collapse panel');
+  checklistControlsLabel.textContent = label;
+  checklistControlsToggle.setAttribute('aria-label', label);
+  checklistControlsToggle.title = label;
+}
+
+function setChecklistControlsCollapsed(collapsed, automatic = false) {
+  checklistAutoCollapsed = collapsed && automatic;
+  checklistControls.inert = collapsed;
+  checklistControls.classList.toggle('is-collapsed', collapsed);
+  checklistControlsToggle.setAttribute('aria-expanded', String(!collapsed));
+  updateChecklistControlsLabel();
+  checklistDownwardDistance = 0;
+  // 面板高度变化时，浏览器可能调整滚动位置以保持卡片在视口中的位置。
+  checklistIgnoreScrollUntil = performance.now() + 250;
+}
+
+checklistControlsToggle.addEventListener('click', () => {
+  setChecklistControlsCollapsed(!checklistControls.inert);
+});
+
+window.addEventListener('scroll', () => {
+  const scrollY = Math.max(0, window.scrollY);
+  const delta = scrollY - lastChecklistScrollY;
+  lastChecklistScrollY = scrollY;
+  if (performance.now() < checklistIgnoreScrollUntil) return;
+
+  if (checklistControls.inert) {
+    if (checklistAutoCollapsed && scrollY <= 12 && delta < 0) setChecklistControlsCollapsed(false);
+    return;
+  }
+
+  const focused = document.activeElement;
+  const usingControls = checklistControls.contains(focused) && focused.matches('input, select, :focus-visible');
+  if (delta < 0 || scrollY <= 12 || usingControls) {
+    checklistDownwardDistance = 0;
+    return;
+  }
+  checklistDownwardDistance += delta;
+  if (checklistDownwardDistance >= 72) setChecklistControlsCollapsed(true, true);
+}, { passive: true });
+
 const collapseBtn = document.getElementById('collapseBtn');
 const toolbar = document.querySelector('.toolbar');
 if (collapseBtn && toolbar) {

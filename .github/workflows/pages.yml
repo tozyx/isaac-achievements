@@ -22,15 +22,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
       - uses: actions/configure-pages@v5
-      - name: Build static site
-        run: node scripts/build.mjs --static
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: build
+          path: github-pages-redirect
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
